@@ -69,8 +69,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://www.copykat.co.in",
     "https://copykat.co.in",
     "http://192.168.1.2:5173",
-    "http://localhost:3000",
-    # "http://localhost:5173",
+    "http://localhost:5173",
+    "https://onestdec-copykat.onrender.com",
 ]
 CORS_ALLOW_ALL_ORIGINS = False
 
