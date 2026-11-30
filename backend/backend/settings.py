@@ -173,7 +173,7 @@ else:
             "NAME":     os.environ.get("DB_NAME",     "qucoinjf_CopyKatdb"),
             "USER":     os.environ.get("DB_USER",     "qucoinjf_copykat"),
             "PASSWORD": os.environ.get("DB_PASSWORD", "H!o(1IG[Porvr!LA"),
-            "HOST":     os.environ.get("DB_HOST",     "dpg-d9r5ncn10e5c73anomdg-a"),
+            "HOST":     "dpg-d9r5ncn10e5c73anomdg-a",
             "PORT":     os.environ.get("DB_PORT",     "5432"),
         }
     }
