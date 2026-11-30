@@ -56,6 +56,7 @@ ALLOWED_HOSTS = (
         "api.copykat.co.in",
         "www.copykat.co.in",
         "copykat.co.in",
+        "onestdec-copykat.onrender.com",
     ]
 )
 # Render sets this automatically for the service's own *.onrender.com address
