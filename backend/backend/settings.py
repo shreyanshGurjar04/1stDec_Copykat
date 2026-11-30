@@ -151,9 +151,13 @@ TEMPLATES = [
 ]
 
 # ── Database ──────────────────────────────────────────────────────────────────
-# Render Postgres gives you ONE connection string: set it as DATABASE_URL and
-# it is used automatically. If DATABASE_URL is absent, the DB_* variables
-# (your existing cPanel/local setup) are used exactly as before.
+# Order of precedence:
+#   1. DATABASE_URL environment variable (if you ever set it on Render)
+#   2. DB_NAME / DB_USER / DB_PASSWORD / DB_HOST / DB_PORT environment variables
+#      (your local .env / old cPanel setup keep working)
+#   3. The Render Postgres defaults below
+# WARNING: the password default below is stored in your Git repo. Keep the
+# GitHub repo PRIVATE, and move it to an environment variable when you can.
 if os.environ.get("DATABASE_URL"):
     import dj_database_url
     DATABASES = {
@@ -164,12 +168,12 @@ if os.environ.get("DATABASE_URL"):
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ["DB_NAME"],
-            "USER": os.environ["DB_USER"],
-            "PASSWORD": os.environ["DB_PASSWORD"],
-            "HOST": os.environ.get("DB_HOST", "localhost"),
-            "PORT": os.environ.get("DB_PORT", "5432"),
+            "ENGINE":   "django.db.backends.postgresql",
+            "NAME":     os.environ.get("DB_NAME",     "copykat_storage"),
+            "USER":     os.environ.get("DB_USER",     "copykat_storage_user"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", "jlivT6cq2rIM6eo6xqpgmIw9H62WVg2C"),
+            "HOST":     os.environ.get("DB_HOST",     "dpg-dc6u4bom7kps73aqa5p0-a"),
+            "PORT":     os.environ.get("DB_PORT",     "5432"),
         }
     }
 
