@@ -56,7 +56,6 @@ ALLOWED_HOSTS = (
         "api.copykat.co.in",
         "www.copykat.co.in",
         "copykat.co.in",
-        "onestdec-copykat.onrender.com",
     ]
 )
 # Render sets this automatically for the service's own *.onrender.com address
@@ -70,8 +69,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://www.copykat.co.in",
     "https://copykat.co.in",
     "http://192.168.1.2:5173",
-    "http://localhost:5173",
-    "https://onestdec-copykat.onrender.com",
+    "http://localhost:3000",
+    # "http://localhost:5173",
 ]
 CORS_ALLOW_ALL_ORIGINS = False
 
@@ -152,14 +151,24 @@ TEMPLATES = [
 ]
 
 # ── Database ──────────────────────────────────────────────────────────────────
-# Order of precedence:
-#   1. DATABASE_URL environment variable (if you ever set it on Render)
-#   2. DB_NAME / DB_USER / DB_PASSWORD / DB_HOST / DB_PORT environment variables
-#      (your local .env / old cPanel setup keep working)
-#   3. The Render Postgres defaults below
-# WARNING: the password default below is stored in your Git repo. Keep the
-# GitHub repo PRIVATE, and move it to an environment variable when you can.
-if os.environ.get("DATABASE_URL"):
+# On Render (Render always sets the RENDER env var) the database below is used
+# and every other source (.env file, DB_* vars, DATABASE_URL) is IGNORED, so a
+# stale value can never override it.
+# Anywhere else: DATABASE_URL if set, otherwise the DB_* variables from .env.
+# WARNING: the password below is stored in your Git repo - keep the repo
+# PRIVATE, and move it to an environment variable when you can.
+if os.environ.get("RENDER"):
+    DATABASES = {
+        "default": {
+            "ENGINE":   "django.db.backends.postgresql",
+            "NAME":     "copykat_storage",
+            "USER":     "copykat_storage_user",
+            "PASSWORD": "jlivT6cq2rIM6eo6xqpgmIw9H62WVg2C",
+            "HOST":     "dpg-dc6u4bom7kps73aqa5p0-a",
+            "PORT":     "5432",
+        }
+    }
+elif os.environ.get("DATABASE_URL"):
     import dj_database_url
     DATABASES = {
         "default": dj_database_url.parse(
@@ -170,13 +179,16 @@ else:
     DATABASES = {
         "default": {
             "ENGINE":   "django.db.backends.postgresql",
-            "NAME":     os.environ.get("DB_NAME",     "qucoinjf_CopyKatdb"),
-            "USER":     os.environ.get("DB_USER",     "qucoinjf_copykat"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "H!o(1IG[Porvr!LA"),
-            "HOST":     "dpg-d9r5ncn10e5c73anomdg-a",
-            "PORT":     os.environ.get("DB_PORT",     "5432"),
+            "NAME":     os.environ["DB_NAME"],
+            "USER":     os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST":     os.environ.get("DB_HOST", "localhost"),
+            "PORT":     os.environ.get("DB_PORT", "5432"),
         }
     }
+
+# Shows in the Render log which database host Django is really using
+print("[settings] database host =", DATABASES["default"].get("HOST"), flush=True)
 
 
 AUTH_PASSWORD_VALIDATORS = [
