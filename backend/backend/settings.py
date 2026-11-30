@@ -170,10 +170,10 @@ else:
     DATABASES = {
         "default": {
             "ENGINE":   "django.db.backends.postgresql",
-            "NAME":     os.environ.get("DB_NAME",     "copykat_storage"),
-            "USER":     os.environ.get("DB_USER",     "copykat_storage_user"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "jlivT6cq2rIM6eo6xqpgmIw9H62WVg2C"),
-            "HOST":     os.environ.get("DB_HOST",     "dpg-dc6u4bom7kps73aqa5p0-a"),
+            "NAME":     os.environ.get("DB_NAME",     "qucoinjf_CopyKatdb"),
+            "USER":     os.environ.get("DB_USER",     "qucoinjf_copykat"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", "H!o(1IG[Porvr!LA"),
+            "HOST":     os.environ.get("DB_HOST",     "dpg-d9r5ncn10e5c73anomdg-a"),
             "PORT":     os.environ.get("DB_PORT",     "5432"),
         }
     }
