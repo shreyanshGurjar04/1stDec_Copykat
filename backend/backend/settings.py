@@ -1,7 +1,8 @@
 """
-Django settings for backend project — SECURED VERSION
-Place this file at:  Backend_Copykat/Backend_Copykat/backend/settings.py
-Place your .env at:  Backend_Copykat/Backend_Copykat/.env  (next to manage.py)
+Django settings for backend project — SECURED VERSION (Render-ready)
+Place this file at:  backend/backend/settings.py
+Local .env goes next to manage.py. On Render, put the same values in the
+service's Environment tab instead (the .env file is not deployed).
 """
 
 from pathlib import Path
@@ -12,7 +13,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-# ── Secrets — ALL from .env, never hard-coded ─────────────────────────────────
+# ── Secrets — ALL from environment, never hard-coded ─────────────────────────
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
@@ -23,7 +24,8 @@ RAZORPAY_WEBHOOK_SECRET = os.environ["RAZORPAY_WEBHOOK_SECRET"]
 
 JWT_SECRET = os.environ["JWT_SECRET"]
 
-# Used by register_admin view for first-boot setup
+# Used by register_admin view for first-boot setup.
+# SET A STRONG VALUE IN THE ENVIRONMENT - the fallback below is guessable.
 INTERNAL_REGISTRATION_SECRET = os.environ.get("INTERNAL_REGISTRATION_SECRET", "copykat-internal-2024")
 
 # Used by UploadPrintJob — must be present in every /api/uploadServer/ request
@@ -37,29 +39,38 @@ EMAIL_HOST_USER     = os.environ["EMAIL_HOST_USER"]
 EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
 DEFAULT_FROM_EMAIL  = EMAIL_HOST_USER
 
-# ── BASE_URL used in serializers and views (no more hard-coded localhost) ─────
+# ── BASE_URL used in serializers and views ────────────────────────────────────
+# Production:  BASE_URL=https://api.copykat.co.in
+# Local .env:  BASE_URL=http://127.0.0.1:8000
 BASE_URL = os.environ.get("BASE_URL", "https://api.copykat.co.in")
-# In .env on cPanel server set:  BASE_URL=https://api.copykat.co.in
-# In local .env set:             BASE_URL=http://127.0.0.1:8000
 
 # ── Debug / Hosts ─────────────────────────────────────────────────────────────
 DEBUG = os.environ.get("DJANGO_DEBUG", "False") == "True"
 
+# ALLOWED_HOSTS takes bare hostnames only - NO "https://" and no paths.
 ALLOWED_HOSTS = (
     ["*"]
     if DEBUG
-    else ["https://temp-backend-1-3mhb.onrender.com","www.copykat.co.in", "api.copykat.co.in"]
+    else [
+        "temp-backend-1-3mhb.onrender.com",
+        "api.copykat.co.in",
+        "www.copykat.co.in",
+        "copykat.co.in",
+    ]
 )
+# Render sets this automatically for the service's own *.onrender.com address
+_render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
 
-# ── CORS ──────────────────────────────────────────────────────────────────────
+# ── CORS (frontend origins only) ──────────────────────────────────────────────
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "https://www.copykat.co.in",
-    # "http://localhost:5173",
-    "https://copykat.co.in",  
+    "https://copykat.co.in",
     "http://192.168.1.2:5173",
     "http://localhost:3000",
-	"https://temp-backend-1-3mhb.onrender.com",
+    # "http://localhost:5173",
 ]
 CORS_ALLOW_ALL_ORIGINS = False
 
@@ -139,16 +150,28 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ['DB_NAME'],
-        'USER': os.environ['DB_USER'],
-        'PASSWORD': os.environ['DB_PASSWORD'],
-        'HOST': os.environ.get('DB_HOST', 'localhost'),
-        'PORT': os.environ.get('DB_PORT', '5432'),
+# ── Database ──────────────────────────────────────────────────────────────────
+# Render Postgres gives you ONE connection string: set it as DATABASE_URL and
+# it is used automatically. If DATABASE_URL is absent, the DB_* variables
+# (your existing cPanel/local setup) are used exactly as before.
+if os.environ.get("DATABASE_URL"):
+    import dj_database_url
+    DATABASES = {
+        "default": dj_database_url.parse(
+            os.environ["DATABASE_URL"], conn_max_age=600
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PORT", "5432"),
+        }
+    }
 
 
 AUTH_PASSWORD_VALIDATORS = [
